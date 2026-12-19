@@ -1,0 +1,27 @@
+TENNIS TRACKER — versión 2
+
+CONTENIDO
+- index.html: aplicación web móvil.
+- manifest.webmanifest y sw.js: soporte básico de instalación como PWA.
+
+FUNCIONES
+- Dos jugadores editables.
+- Marcador de juegos y sets al mejor de tres.
+- Tie-break a 7 puntos con diferencia de 2.
+- Tanteo 0, 15, 30, 40 y ventaja.
+- Control del turno de saque:
+  * Selección de quién empieza sacando (antes del primer punto).
+  * Indicador visual discreto del sacador en el marcador y en la tarjeta de puntos.
+  * Cambio automático de sacador al terminar cada juego.
+  * Orden reglamentario durante el tie-break (1 punto el primer sacador, luego 2 puntos cada uno) y al comenzar el siguiente set (saca quien recibió el primer punto del tie-break).
+- Winner, Ace, fallo no forzado, fallo en la red, bola larga, doble falta, 1er saque y 2do saque.
+- 1er saque y 2do saque se contabilizan automáticamente para el sacador.
+- Deshacer puntos.
+- Estadísticas individuales.
+- Historial persistente en el almacenamiento local del navegador.
+
+IMPORTANTE
+Esta versión guarda el historial en el propio dispositivo/navegador.
+Para instalarla como aplicación PWA en Android, los archivos deben publicarse
+en un alojamiento HTTPS. Después se abre la dirección en Chrome y se elige
+"Instalar aplicación" o "Añadir a pantalla de inicio".

@@ -1,0 +1,10 @@
+{
+  "name": "Tennis Tracker",
+  "short_name": "Tennis",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1713",
+  "theme_color": "#102a23",
+  "description": "Marcador y estadísticas de partidos de tenis",
+  "icons": []
+}

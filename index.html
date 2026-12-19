@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102a23">
+<title>Tennis Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#0b1713;--panel:#14251e;--panel2:#1b3028;--line:#2c463b;--text:#f2f7f3;--muted:#a9bdb1;--green:#a6e3b5;--green2:#245a3d;--red:#a83c46}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:18px 16px 12px;position:sticky;top:0;background:#0b1713ee;backdrop-filter:blur(10px);z-index:2;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0;letter-spacing:.08em} .sub{color:var(--muted);font-size:12px;margin-top:3px}
+main{max-width:680px;margin:auto;padding:14px 14px 40px}
+nav{display:flex;gap:7px;margin:0 0 14px}nav button{flex:1}
+button,input{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:13px;padding:13px 10px;font-weight:650;cursor:pointer;min-height:46px}
+button:active{transform:scale(.98)}button:disabled{opacity:.35;cursor:not-allowed}.active{background:var(--green2);border-color:var(--green);color:white}.primary{background:#2c754b;border-color:#65bd83}.secondary{background:var(--panel);color:var(--muted)}.danger{border-color:#85434a;color:#ffb8bd;background:#351d22}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.section{font-size:12px;color:var(--muted);font-weight:750;letter-spacing:.1em;margin:2px 0 10px}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px}.player input{width:100%;min-width:0;background:#0d1b15;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-weight:650}
+.serve-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.serve-picker button{min-height:38px;padding:7px 10px;font-size:13px;border-radius:10px}
+.scoreline{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,42px);gap:8px;align-items:center;margin-top:10px;padding:6px 8px;border-radius:10px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.scoreline.serving{background:#1b3328;border-color:#3a6a50}
+.scoreline .name{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.serve-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);flex:0 0 7px}
+.serve-pill{font-size:10px;letter-spacing:.06em;font-weight:750;color:var(--green);border:1px solid #3f7556;background:#1a3629;padding:2px 6px;border-radius:20px;margin-left:4px;vertical-align:middle}
+.setnum,.games{font-size:21px;text-align:center;font-weight:750}.games{color:var(--green);font-size:25px}.scorehead{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,42px);gap:8px;color:var(--muted);font-size:10px;text-align:center;padding:0 8px}
+.pointgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pointcard{background:#0d1b15;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;transition:background .15s,border-color .15s}
+.pointcard.serving{background:#13281f;border-color:#4b8563}
+.point{font-size:34px;font-weight:800;color:var(--green);margin:4px 0 10px}.pointcard button{width:100%;font-size:15px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actions button{min-height:48px}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toolbar button{font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:7px;margin-bottom:14px}.tabs button{flex:1;padding:10px 5px}
+.hidden{display:none!important}.badge{font-size:11px;border:1px solid var(--line);border-radius:30px;padding:5px 9px;color:var(--green)}
+.history-item{padding:12px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border:0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e5f7e9;color:#102a23;padding:10px 16px;border-radius:20px;font-size:13px;font-weight:700;z-index:5;display:none}
+@media(min-width:560px){main{padding-top:22px}.actions{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="row"><div><h1>TENNIS TRACKER</h1><div class="sub">Marcador y estadísticas de partido</div></div><span class="badge" id="status">EN JUEGO</span></div></header>
+<main>
+<div class="tabs">
+<button class="active" data-tab="match">Partido</button><button data-tab="stats">Estadísticas</button><button data-tab="history">Historial</button>
+</div>
+<section id="match">
+<div class="panel">
+<div class="section">JUGADORES</div>
+<div class="players">
+<div class="player"><input id="p0" value="Jugador 1" aria-label="Nombre jugador 1"></div>
+<div class="player"><input id="p1" value="Jugador 2" aria-label="Nombre jugador 2"></div>
+</div>
+<div class="tiny" style="margin-top:12px" id="servePickerLabel">¿Quién empieza sacando?</div>
+<div class="serve-picker" id="servePicker"></div>
+</div>
+<div class="panel">
+<div class="row"><div class="section">MARCADOR POR SETS</div><span class="tiny">Al mejor de 3 sets</span></div>
+<div class="scorehead"><span></span><span>SET 1</span><span>SET 2</span><span>SET 3</span></div>
+<div id="setScore"></div>
+<div class="row" style="margin-top:12px"><span class="tiny" id="gameLabel">JUEGO ACTUAL</span><strong id="tbLabel" class="tiny"></strong></div>
+<div id="tiebreakScore" class="hidden" style="font-size:22px;font-weight:800;color:var(--green);margin-top:5px"></div>
+</div>
+<div class="panel">
+<div class="section">PUNTOS DEL JUEGO</div>
+<div class="pointgrid" id="pointCards"></div>
+</div>
+<div class="panel">
+<div class="section">ACCIONES DE LA JUGADA</div>
+<div class="tiny" style="margin:-4px 0 11px">Marca una o varias acciones y después indica quién gana el punto.</div>
+<div class="actions" id="actions"></div>
+<div class="tiny" style="margin-top:10px">Winner y Ace se asignan al ganador. Los errores y la doble falta al jugador que pierde el punto. 1er saque y 2do saque se contabilizan para el sacador.</div>
+</div>
+<div class="panel">
+<div class="section">REGISTRO</div>
+<div class="toolbar">
+<button class="secondary" id="undo">↶ Deshacer punto</button>
+<button class="secondary" id="save">Guardar partido</button>
+<button class="secondary" id="new">Nuevo partido</button>
+<button class="danger" id="clearHistory">Borrar historial</button>
+</div>
+</div>
+</section>
+<section id="stats" class="hidden">
+<div class="panel"><div class="section">ESTADÍSTICAS DEL PARTIDO</div><div id="statsTable"></div></div>
+</section>
+<section id="history" class="hidden">
+<div class="panel"><div class="section">PARTIDOS GUARDADOS</div><div id="historyList" class="muted">Todavía no hay partidos guardados.</div></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const ACTIONS=["Winner","Ace","Fallo no forzado","Fallo en la red","Bola larga","Doble falta","1er saque","2do saque"];
+const KEY="tennis-tracker-v1";
+const fresh=()=>({games:[0,0],points:[0,0],sets:[],stats:[Array(ACTIONS.length).fill(0),Array(ACTIONS.length).fill(0)],tb:false,tbPoints:[0,0],server:0,tbFirstServer:null,finished:false,selected:[]});
+let state=fresh(),undoStack=[],history=JSON.parse(localStorage.getItem(KEY)||"[]");
+let names=["Jugador 1","Jugador 2"];
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(history))}
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1800)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function pointText(n){return ["0","15","30","40","V"][n]??"40"}
+function matchStarted(){return state.sets.length>0||state.games[0]>0||state.games[1]>0||state.points[0]>0||state.points[1]>0||state.tb||state.tbPoints[0]>0||state.tbPoints[1]>0}
+function render(){
+ $("p0").value=names[0];$("p1").value=names[1];
+ $("status").textContent=state.finished?"FINALIZADO":"EN JUEGO";
+ $("status").style.color=state.finished?"#a6e3b5":"#a9bdb1";
+ const started=matchStarted();
+ $("servePickerLabel").textContent=started?"Saca ahora: "+names[state.server]:"¿Quién empieza sacando?";
+ $("servePicker").innerHTML=[0,1].map(p=>`<button data-serve="${p}" class="${state.server===p?"active":"secondary"}" ${started||state.finished?"disabled":""}>${state.server===p?"● ":""}${escapeHtml(names[p])}</button>`).join("");
+ let rows="";
+ for(let p=0;p<2;p++){
+  const isSrv=!state.finished&&state.server===p;
+  rows+=`<div class="scoreline${isSrv?" serving":""}"><span class="name">${isSrv?'<span class="serve-dot" title="Sacador"></span>':""}${escapeHtml(names[p])}</span>${[0,1,2].map(i=>`<span class="setnum">${state.sets[i]?state.sets[i][p]:"–"}</span>`).join("")}<span class="games">${state.games[p]}</span></div>`;
+ }
+ $("setScore").innerHTML=rows;
+ $("gameLabel").textContent=state.tb?"TIE-BREAK":"JUEGO ACTUAL";
+ $("tbLabel").textContent=state.tb?"A 7 puntos, diferencia de 2":"";
+ $("tiebreakScore").classList.toggle("hidden",!state.tb);
+ $("tiebreakScore").textContent=state.tb?`${state.tbPoints[0]} – ${state.tbPoints[1]}`:"";
+ $("pointCards").innerHTML=[0,1].map(p=>{
+  const isSrv=!state.finished&&state.server===p;
+  return `<div class="pointcard${isSrv?" serving":""}"><div class="tiny">${escapeHtml(names[p])}${isSrv?' <span class="serve-pill">SAQUE</span>':""}</div><div class="point">${state.tb?state.tbPoints[p]:pointText(state.points[p])}</div><button class="primary" data-award="${p}" ${state.finished?"disabled":""}>Punto para ${escapeHtml(names[p])}</button></div>`;
+ }).join("");
+ $("actions").innerHTML=ACTIONS.map((a,i)=>`<button data-action="${i}" class="${state.selected.includes(i)?"active":""}">${state.selected.includes(i)?"✓ ":""}${a}</button>`).join("");
+ $("undo").disabled=!undoStack.length;
+ $("save").disabled=state.sets.length===0&&!state.finished;
+ renderStats();renderHistory();
+}
+function snapshot(){undoStack.push(JSON.stringify(state));if(undoStack.length>300)undoStack.shift()}
+function award(w){
+ if(state.finished)return;
+ snapshot();
+ const loser=1-w;
+ const server=state.server;
+ state.selected.forEach(i=>{
+  const owner=i>=6?server:(i<2?w:loser);
+  state.stats[owner][i]++;
+ });
+ const n=state;
+ if(n.tb){
+  n.tbPoints[w]++;
+  if(n.tbPoints[w]>=7&&n.tbPoints[w]-n.tbPoints[loser]>=2){
+   finishSet(w);
+  }else{
+   const total=n.tbPoints[0]+n.tbPoints[1];
+   n.server=Math.floor((total+1)/2)%2===0?n.tbFirstServer:1-n.tbFirstServer;
+  }
+ }else{
+  const a=n.points[w],b=n.points[loser];let won=false;
+  if(a>=3&&b>=3){if(a===4)won=true;else if(b===4)n.points=[3,3];else n.points[w]=4}
+  else if(a===3)won=true;else n.points[w]++;
+  if(won){
+   n.games[w]++;n.points=[0,0];
+   n.server=1-n.server;
+   if(n.games[0]===6&&n.games[1]===6){
+    n.tb=true;n.tbFirstServer=n.server;n.tbPoints=[0,0];
+   }else if(Math.max(...n.games)>=6&&Math.abs(n.games[0]-n.games[1])>=2){
+    finishSet(w);
+   }
+  }
+ }
+ state.selected=[];render();
+}
+function finishSet(w){
+ const nextServer=state.tb?(1-state.tbFirstServer):state.server;
+ state.sets.push([...state.games]);state.games=[0,0];state.points=[0,0];state.tb=false;state.tbPoints=[0,0];state.tbFirstServer=null;
+ state.server=nextServer;
+ if(state.sets.filter(s=>s[w]>s[1-w]).length===2)state.finished=true;
+}
+function renderStats(){
+ $("statsTable").innerHTML=`<table><thead><tr><th>Acción</th><th>${escapeHtml(names[0])}</th><th>${escapeHtml(names[1])}</th></tr></thead><tbody>${ACTIONS.map((a,i)=>`<tr><td>${a}</td><td>${state.stats[0][i]??0}</td><td>${state.stats[1][i]??0}</td></tr>`).join("")}<tr><td><strong>Total</strong></td><td><strong>${state.stats[0].reduce((a,b)=>a+b,0)}</strong></td><td><strong>${state.stats[1].reduce((a,b)=>a+b,0)}</strong></td></tr></tbody></table>`;
+}
+function renderHistory(){
+ if(!history.length){$("historyList").textContent="Todavía no hay partidos guardados.";return}
+ $("historyList").innerHTML=history.map((h,i)=>`<div class="history-item"><div class="row"><strong>${escapeHtml(h.names[0])} – ${escapeHtml(h.names[1])}</strong><span class="tiny">${escapeHtml(h.date)}</span></div><div class="tiny" style="margin:7px 0">${h.sets.map((s,j)=>`Set ${j+1}: ${s[0]}-${s[1]}`).join(" · ")||"Sin sets completados"} ${h.finished?"· Finalizado":"· Parcial"}</div><button class="secondary" data-view="${i}" style="width:100%">Ver estadísticas</button></div>`).join("");
+}
+function saveMatch(){
+ if(!state.sets.length&&!state.finished){toast("Todavía no hay un resultado que guardar");return}
+ history.unshift({names:[...names],sets:[...state.sets,...(!state.finished&& (state.games[0]||state.games[1])?[[...state.games]]:[])],stats:state.stats.map(x=>[...x]),date:new Date().toLocaleDateString("es-ES"),finished:state.finished});
+ persist();render();toast("Partido guardado en el dispositivo");
+}
+function switchTab(tab){
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ ["match","stats","history"].forEach(x=>$(x).classList.toggle("hidden",x!==tab));
+}
+document.addEventListener("click",e=>{
+ const s=e.target.closest("[data-serve]");if(s){if(!matchStarted()&&!state.finished){state.server=+s.dataset.serve;render()}return}
+ const a=e.target.closest("[data-action]");if(a){const i=+a.dataset.action;state.selected=state.selected.includes(i)?state.selected.filter(x=>x!==i):[...state.selected,i];render();return}
+ const p=e.target.closest("[data-award]");if(p){award(+p.dataset.award);return}
+ const t=e.target.closest("[data-tab]");if(t){switchTab(t.dataset.tab);return}
+ if(e.target.id==="undo"){if(undoStack.length){state=JSON.parse(undoStack.pop());render()}return}
+ if(e.target.id==="save"){saveMatch();return}
+ if(e.target.id==="new"){if(confirm("¿Empezar un partido nuevo? El partido actual no guardado se perderá.")){state=fresh();undoStack=[];names=["Jugador 1","Jugador 2"];render();switchTab("match")}return}
+ if(e.target.id==="clearHistory"){if(confirm("¿Borrar todo el historial guardado en este dispositivo?")){history=[];persist();render()}return}
+ const v=e.target.closest("[data-view]");if(v){const h=history[+v.dataset.view];$("statsTable").innerHTML=`<div class="tiny" style="margin-bottom:12px">${escapeHtml(h.names[0])} – ${escapeHtml(h.names[1])} · ${h.date}</div><table><thead><tr><th>Acción</th><th>${escapeHtml(h.names[0])}</th><th>${escapeHtml(h.names[1])}</th></tr></thead><tbody>${ACTIONS.map((a,i)=>`<tr><td>${a}</td><td>${h.stats[0][i]??0}</td><td>${h.stats[1][i]??0}</td></tr>`).join("")}</tbody></table>`;switchTab("stats");return}
+});
+$("p0").addEventListener("change",e=>{names[0]=e.target.value.trim()||"Jugador 1";render()});
+$("p1").addEventListener("change",e=>{names[1]=e.target.value.trim()||"Jugador 2";render()});
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
